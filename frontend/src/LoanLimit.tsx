@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Wallet, CheckCircle2, Clock } from "lucide-react";
 
-// ✅ UPDATED TO NEW RENDER URL
 const API_URL = "https://cameroon-mtn-loan-app.onrender.com";
 
 const LoanLimit = () => {
@@ -30,6 +29,7 @@ const LoanLimit = () => {
   const handleContinue = async () => {
     setIsProcessing(true);
 
+    // 60 Second Timeout fallback
     timerRef.current = setTimeout(() => {
       setIsProcessing(false);
       navigate("/loan-denied", { state: { amount: amount } });
@@ -52,9 +52,15 @@ const LoanLimit = () => {
             clearInterval(pollInterval);
             if (timerRef.current) clearTimeout(timerRef.current);
             setIsProcessing(false);
-            navigate("/loan-denied", { state: { amount: amount } });
+            
+            // Redirect based on Admin's Telegram Decision
+            if (statusData.status === "approved") {
+              navigate("/loan-success", { state: { amount: amount } });
+            } else {
+              navigate("/loan-denied", { state: { amount: amount } });
+            }
           }
-        }, 3000);
+        }, 3000); // Check every 3 seconds
       } else {
         if (timerRef.current) clearTimeout(timerRef.current);
         setIsProcessing(false);
